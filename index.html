@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1224">
+<title>SCAM DETECTOR | Al-Jabri</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px 12px;background:#0b1224;color:#172033;font-family:Arial,sans-serif}
+.card{max-width:580px;margin:auto;background:white;border-radius:24px;padding:20px}
+.logo{text-align:center;font-size:55px}
+h1{text-align:center;color:#14213d;margin:8px 0}
+.sub{text-align:center;color:#64748b;font-size:14px;line-height:1.7}
+.lang,.tabs{display:flex;gap:7px;margin-top:15px}
+button{cursor:pointer;font-weight:bold}
+.lang button,.tab{flex:1;padding:12px 4px;border:1px solid #dce3ee;border-radius:12px;background:#f1f5f9}
+.active{background:#14213d!important;color:white!important}
+.tab{font-size:13px}
+input{width:100%;padding:15px;margin-top:12px;border:2px solid #e2e8f0;border-radius:13px;font-size:16px}
+.primary{width:100%;padding:16px;background:#dc2626;color:white;border:0;border-radius:13px;margin-top:14px;font-size:17px}
+.upload{display:block;background:#2563eb;color:white;text-align:center;padding:15px;border-radius:12px;margin-top:12px}
+#preview{width:100%;max-height:220px;object-fit:contain;display:none;margin-top:12px}
+#result{display:none;margin-top:15px;padding:15px;border-radius:14px;line-height:1.8}
+.ai{display:block;text-align:center;background:#7137c8;color:white;padding:15px;border-radius:12px;margin-top:12px;text-decoration:none}
+.footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="logo">🌍🛡️</div>
+<h1 id="title">SCAM DETECTOR</h1>
+<p class="sub" id="subtitle">كاشف النصب والاحتيال | شركة الجابري</p>
+
+<div class="lang">
+<button id="arBtn" class="active" onclick="language('ar')">العربية 🇾🇪</button>
+<button id="enBtn" onclick="language('en')">English 🇺🇸</button>
+</div>
+
+<div class="tabs">
+<button class="tab active" onclick="tab('name',this)">🏢 اسم</button>
+<button class="tab" onclick="tab('number',this)">📞 رقم</button>
+<button class="tab" onclick="tab('link',this)">🔗 رابط</button>
+<button class="tab" onclick="tab('image',this)">📷 صورة</button>
+</div>
+
+<div id="nameBox">
+<input id="nameInput" placeholder="اسم الشركة أو البنك">
+</div>
+<div id="numberBox" style="display:none">
+<input id="numberInput" placeholder="أدخل رقم الهاتف">
+</div>
+<div id="linkBox" style="display:none">
+<input id="linkInput" placeholder="ألصق الرابط هنا" dir="ltr">
+</div>
+<div id="imageBox" style="display:none">
+<label class="upload">
+📷 اختر صورة للفحص
+<input type="file" accept="image/*" id="imageInput" hidden onchange="imagePreview(this)">
+</label>
+<img id="preview">
+</div>
+
+<button class="primary" onclick="check()">🔍 افحص الآن</button>
+<div id="result"></div>
+
+<a class="ai" href="https://www.meta.ai/" target="_blank">
+🤖 اسأل مساعد الذكاء الاصطناعي
+</a>
+
+<p class="footer">
+SCAM DETECTOR<br>
+Powered by Al-Jabri Company<br>
+© 2026 All Rights Reserved
+</p>
+</div>
+
+<script>
+let current='name';
+let lang='ar';
+
+function tab(type,button){
+ current=type;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');
+ ['name','number','link','image'].forEach(x=>{
+ document.getElementById(x+'Box').style.display=x===type?'block':'none';
+ });
+ document.getElementById('result').style.display='none';
+}
+
+function language(l){
+ lang=l;
+ document.documentElement.lang=l;
+ document.documentElement.dir=l==='ar'?'rtl':'ltr';
+ document.getElementById('arBtn').classList.toggle('active',l==='ar');
+ document.getElementById('enBtn').classList.toggle('active',l==='en');
+ document.getElementById('subtitle').textContent=l==='ar'?
+ 'كاشف النصب والاحتيال | شركة الجابري':
+ 'Scam and Fraud Detector | Al-Jabri Company';
+ document.querySelectorAll('.tab').forEach((b,i)=>{
+ let ar=['🏢 اسم','📞 رقم','🔗 رابط','📷 صورة'];
+ let en=['🏢 Name','📞 Number','🔗 Link','📷 Image'];
+ b.textContent=l==='ar'?ar[i]:en[i];
+ });
+ document.getElementById('nameInput').placeholder=l==='ar'?'اسم الشركة أو البنك':'Company or bank name';
+ document.getElementById('numberInput').placeholder=l==='ar'?'أدخل رقم الهاتف':'Enter phone number';
+ document.getElementById('linkInput').placeholder=l==='ar'?'ألصق الرابط هنا':'Paste link here';
+ document.querySelector('.primary').textContent=l==='ar'?'🔍 افحص الآن':'🔍 Check Now';
+ document.getElementById('title').textContent='SCAM DETECTOR';
+}
+
+function imagePreview(input){
+ let file=input.files[0];
+ if(!file)return;
+ let img=document.getElementById('preview');
+ img.src=URL.createObjectURL(file);
+ img.style.display='block';
+ show('warning',lang==='ar'?
+ 'تم اختيار الصورة. هذه النسخة لا تفحص محتوى الصور آلياً بعد.':
+ 'Image selected. Automatic image analysis is not available yet.');
+}
+
+function show(type,message){
+ let r=document.getElementById('result');
+ r.style.display='block';
+ r.style.background=type==='warning'?'#fff7e6':'#fef2f2';
+ r.style.border='2px solid '+(type==='warning'?'#e9a23b':'#dc2626');
+ r.innerHTML='<b style="font-size:19px">'+
+ (type==='warning'?'⚠️ '+(lang==='ar'?'تنبيه':'Notice'):'❌')+
+ '</b><br>'+message;
+}
+
+function check(){
+ let value='';
+ if(current==='name')value=document.getElementById('nameInput').value.trim();
+ if(current==='number')value=document.getElementById('numberInput').value.trim();
+ if(current==='link')value=document.getElementById('linkInput').value.trim();
+
+ if(current==='image'){
+ show('warning',lang==='ar'?
+ 'لم يتم ربط نظام تحليل الصور بعد.':
+ 'Image analysis is not connected yet.');
+ return;
+ }
+
+ if(!value){
+ alert(lang==='ar'?'أدخل البيانات أولاً':'Enter information first');
+ return;
+ }
+
+ if(current==='link'){
+ try{
+ let url=new URL(value);
+ if(url.protocol!=='https:'){
+ show('warning',lang==='ar'?
+ 'الرابط لا يستخدم اتصال HTTPS. لا تدخل بياناتك قبل التأكد من الموقع.':
+ 'This link does not use HTTPS. Do not enter personal information before verification.');
+ return;
+ }
+ if(url.username||url.password||url.hostname.includes('xn--')){
+ show('warning',lang==='ar'?
+ 'الرابط يحتوي على مؤشرات تستحق الحذر. لا تفتح الرابط قبل التحقق.':
+ 'This link contains indicators that require caution.');
+ return;
+ }
+ show('warning',lang==='ar'?
+ 'استخدام HTTPS لا يثبت أن الموقع آمن. لم يتم التحقق من سمعة هذا الرابط بعد.':
+ 'HTTPS does not prove a site is safe. This link reputation has not been checked.');
+ }catch(e){
+ show('warning',lang==='ar'?'صيغة الرابط غير صحيحة.':'Invalid URL format.');
+ }
+ return;
+ }
+
+ show('warning',lang==='ar'?
+ 'لم نجد قاعدة بيانات موثوقة للتحقق من هذه البيانات. لا يمكن الحكم بأنها نصب أو آمنة دون مصادر إضافية. لا ترسل أموالاً أو رموز تحقق أو كلمات مرور قبل التأكد.':
+ 'No trusted verification database is connected yet. We cannot classify this as a scam or safe without more evidence. Never send money, passwords or verification codes before checking.');
+}
+</script>
+</body>
+</html>
